@@ -752,8 +752,8 @@ class _VineLayer:
         else:
             input_urvs = self.input_layer.fit(samples, is_continuous,
                                               trunc_level)
-            truncate = trunc_level and \
-                samples.shape[1] - len(self.input_indices) > trunc_level - 1
+            truncate = trunc_level is not None and \
+                samples.shape[1] - len(self.input_indices) > trunc_level
             output_urvs = np.zeros((samples.shape[0], len(self.input_indices)))
             for i, i_ind in enumerate(self.input_indices):
                 if truncate:
