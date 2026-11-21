@@ -66,7 +66,17 @@ class MixedVine:
         -------
         ndarray
             Log of the probability density function evaluated at `samples`.
+
+        Raises
+        ------
+        ValueError
+            If `samples` is not a matrix with d columns.
         """
+        samples = np.asarray(samples, dtype=float)
+        dim = len(self._get_marginal_layer().marginals)
+        if samples.ndim != 2 or samples.shape[1] != dim:
+            raise ValueError("'samples' must be a two-dimensional array with"
+                             f" {dim} columns")
         return self.root.logpdf(samples)
 
     def pdf(self, samples):
@@ -193,8 +203,16 @@ class MixedVine:
             The index of the marginal in the marginal layer.
         rv_mixed : `scipy.stats.distributions.rv_frozen`
             The marginal distribution to be inserted.
+
+        Raises
+        ------
+        IndexError
+            If the argument `marginal_index` is out of range.
         """
         marginal_layer = self._get_marginal_layer()
+        if marginal_index < 0 \
+                or marginal_index >= len(marginal_layer.marginals):
+            raise IndexError("argument 'marginal_index' out of range")
         marginal_layer.marginals[marginal_index] = Marginal(rv_mixed)
 
     def set_copula(self, layer_index, copula_index, copula):
@@ -215,13 +233,16 @@ class MixedVine:
         Raises
         ------
         IndexError
-            If the argument `layer_index` is out of range.
+            If the argument `layer_index` or the argument `copula_index` is
+            out of range.
         """
         layer = self._get_marginal_layer()
         if layer_index < 1 or layer_index >= len(layer.marginals):
             raise IndexError("argument 'layer_index' out of range")
         for _ in range(layer_index):
             layer = layer.output_layer
+        if copula_index < 0 or copula_index >= len(layer.copulas):
+            raise IndexError("argument 'copula_index' out of range")
         layer.copulas[copula_index] = copula
 
     def is_continuous(self):
@@ -263,8 +284,22 @@ class MixedVine:
         -------
         vine : MixedVine
             The mixed vine with parameters fitted to `samples`.
+
+        Raises
+        ------
+        ValueError
+            If `samples` is not a non-empty matrix, or if the length of
+            `is_continuous` does not match the number of marginals.
         """
+        samples = np.asarray(samples, dtype=float)
+        if samples.ndim != 2:
+            raise ValueError("'samples' must be a two-dimensional array")
+        if samples.shape[0] == 0:
+            raise ValueError("'samples' must not be empty")
         dim = samples.shape[1]
+        if np.ndim(is_continuous) != 1 or len(is_continuous) != dim:
+            raise ValueError("the length of 'is_continuous' must match the"
+                             " number of marginals")
         vine = MixedVine(dim)
         if not keep_order:
             element_order = MixedVine._heuristic_element_order(samples)

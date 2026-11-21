@@ -61,6 +61,8 @@ class Copula(abc.ABC):
     def __init__(self, theta=None, rotation=None):
         self.__check_theta(theta)
         self.__check_rotation(rotation)
+        if np.ndim(theta) > 0 and np.size(theta) == 1:
+            theta = np.asarray(theta).item()
         self.theta = theta
         self.rotation = rotation
 
@@ -81,7 +83,10 @@ class Copula(abc.ABC):
         """
         bnds = cls.theta_bounds()
         if bnds:
-            theta = np.asarray(theta)
+            if theta is None:
+                raise ValueError("for this copula family, 'theta' must not"
+                                 " be 'None'")
+            theta = np.asarray(theta, dtype=float).ravel()
             if theta.size != len(bnds):
                 raise ValueError("the number of elements of 'theta' does not"
                                  " match the number of family parameters")
@@ -546,6 +551,8 @@ class GaussianCopula(Copula):
         return vals
 
     def _logcdf(self, samples):
+        if samples.shape[0] == 0:
+            return np.empty(0)
         upper = norm.ppf(samples)
         cov = [[1.0, self.theta], [self.theta, 1.0]]
         with np.errstate(divide='ignore'):

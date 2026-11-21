@@ -164,7 +164,18 @@ class Marginal:
         -------
         best_marginal : Marginal
             The distribution fitted to `samples`.
+
+        Raises
+        ------
+        ValueError
+            If `is_continuous` is `False` and `samples` contains values that
+            are not non-negative integers.
         """
+        samples = np.asarray(samples)
+        if not is_continuous and np.any((samples < 0)
+                                        | (samples != np.round(samples))):
+            raise ValueError("discrete samples must be non-negative"
+                             " integers")
         # Mean and variance
         mean = np.mean(samples)
         var = np.var(samples)
