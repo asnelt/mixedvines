@@ -119,10 +119,10 @@ class MixedVine:
             than 0 and smaller than 0.5.  (Default: 0.05)
         sem_tol : float, optional
             Maximum scaled standard error as a stopping criterion.
-            (Default: 1e-3)
+            Must be greater than 0.  (Default: 1e-3)
         mc_size : int, optional
             Number of samples that are drawn in each iteration of the Monte
-            Carlo estimation.  (Default: 1000)
+            Carlo estimation.  Must be greater than 1.  (Default: 1000)
         random_state : {None, int, `numpy.random.Generator`,
                         `numpy.random.RandomState`}, optional
 
@@ -137,18 +137,24 @@ class MixedVine:
             Estimate of the mixed vine entropy in bits.
         sem : float
             Standard error of the mixed vine entropy estimate in bits,
-            scaled by the margin of a one-sided confidence bound at level
-            `1 - alpha`.
+            scaled by the margin of a one-sided Gaussian confidence bound
+            at level `1 - alpha`.
 
         Raises
         ------
         ValueError
             If the significance level `alpha` is not in the interval
-            (0, 0.5).
+            (0, 0.5), if `sem_tol` is not greater than 0 or if `mc_size` is
+            not greater than 1.
         """
         if alpha <= 0 or alpha >= 0.5:
             raise ValueError("the significance level 'alpha' must be in the"
                              " interval (0, 0.5)")
+        if np.isnan(sem_tol) or sem_tol <= 0:
+            raise ValueError("the tolerance 'sem_tol' must be greater than 0")
+        if mc_size < 2:
+            raise ValueError("the number of samples 'mc_size' must be greater"
+                             " than 1")
         # Gaussian confidence interval for sem_tol and level alpha
         conf = norm.ppf(1 - alpha)
         sem = np.inf
