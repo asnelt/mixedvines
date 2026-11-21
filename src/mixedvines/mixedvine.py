@@ -118,7 +118,7 @@ class MixedVine:
             Significance level of the entropy estimate.  Must be greater
             than 0 and smaller than 0.5.  (Default: 0.05)
         sem_tol : float, optional
-            Maximum standard error as a stopping criterion.
+            Maximum scaled standard error as a stopping criterion.
             (Default: 1e-3)
         mc_size : int, optional
             Number of samples that are drawn in each iteration of the Monte
@@ -136,7 +136,9 @@ class MixedVine:
         ent : float
             Estimate of the mixed vine entropy in bits.
         sem : float
-            Standard error of the mixed vine entropy estimate in bits.
+            Standard error of the mixed vine entropy estimate in bits,
+            scaled by the margin of a one-sided confidence bound at level
+            `1 - alpha`.
 
         Raises
         ------
@@ -161,12 +163,16 @@ class MixedVine:
             samples = self.rvs(size=mc_size, random_state=random_state)
             logp = self.logpdf(samples)
             log2p = logp[np.isfinite(logp)] / np.log(2)
-            k += 1
             # Monte-Carlo estimate of entropy
-            ent += (-np.mean(log2p) - ent) / k
-            # Estimate standard error
-            var_sum += np.sum((-log2p - ent) ** 2)
-            sem = conf * np.sqrt(var_sum / (k * mc_size * (k * mc_size - 1)))
+            ent_batch = -np.mean(log2p)
+            k_batch = len(log2p)
+            k += k_batch
+            delta = ent_batch - ent
+            ent += delta * k_batch / k
+            var_sum += np.sum((-log2p - ent_batch) ** 2) \
+                + delta ** 2 * (k - k_batch) * k_batch / k
+            # Estimate scaled standard error
+            sem = conf * np.sqrt(var_sum / (k * (k - 1)))
         return ent, sem
 
     def set_marginal(self, marginal_index, rv_mixed):
