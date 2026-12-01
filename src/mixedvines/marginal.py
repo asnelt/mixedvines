@@ -149,6 +149,35 @@ class Marginal:
         return self.rv_mixed.rvs(size, random_state=random_state)
 
     @staticmethod
+    def _check_samples(samples, is_continuous):
+        """Checks that the samples are suitable for fitting.
+
+        Parameters
+        ----------
+        samples : array_like
+            Array of samples.
+        is_continuous : boolean
+            If `True` then the samples are supposed to be continuous, else
+            discrete.
+
+        Raises
+        ------
+        ValueError
+            If `samples` is unsuitable for fitting.
+        """
+        samples = np.asarray(samples, dtype=float)
+        if samples.size == 0:
+            raise ValueError("'samples' must not be empty")
+        if not np.all(np.isfinite(samples)):
+            raise ValueError("'samples' must only contain finite values")
+        if not is_continuous and np.any((samples < 0)
+                                        | (samples != np.round(samples))):
+            raise ValueError("discrete samples must be non-negative"
+                             " integers")
+        if is_continuous and np.all(samples == samples.flat[0]):
+            raise ValueError("continuous samples must not all be identical")
+
+    @staticmethod
     def fit(samples, is_continuous):
         """Fits a distribution to the given samples.
 
@@ -168,49 +197,52 @@ class Marginal:
         Raises
         ------
         ValueError
-            If `is_continuous` is `False` and `samples` contains values that
-            are not non-negative integers.
+            If `samples` is unsuitable for fitting.
         """
-        samples = np.asarray(samples)
-        if not is_continuous and np.any((samples < 0)
-                                        | (samples != np.round(samples))):
-            raise ValueError("discrete samples must be non-negative"
-                             " integers")
+        samples = np.asarray(samples, dtype=float)
+        Marginal._check_samples(samples, is_continuous)
         # Mean and variance
-        mean = np.mean(samples)
-        var = np.var(samples)
+        with np.errstate(over='ignore'):
+            mean = np.mean(samples)
+            var = np.var(samples)
         # Set suitable distributions
         if is_continuous:
-            if np.any(samples <= 0):
-                options = [norm]
-            else:
-                options = [norm, gamma]
+            options = [norm] if np.any(samples <= 0) else [norm, gamma]
         else:
-            if np.max(samples) == 0:
-                options = [poisson]
-            elif var <= mean + 1e-3:
-                options = [poisson, binom]
-            else:
-                options = [poisson, binom, nbinom]
-        params = np.empty(len(options), dtype=object)
-        marginals = np.empty(len(options), dtype=object)
+            options = [poisson]
+            if var < mean:
+                options.append(binom)
+            elif var > mean + 1e-3:
+                options.append(nbinom)
+        marginals = []
+        param_counts = []
         # Fit parameters and construct marginals
-        for i, dist in enumerate(options):
+        for dist in options:
             if dist == poisson:
-                params[i] = [mean]
+                params = [mean]
             elif dist == binom:
-                param_n = np.max(samples)
-                param_p = np.sum(samples) / (param_n * len(samples))
-                params[i] = [param_n, param_p]
+                param_n = max(np.max(samples),
+                              np.round(mean * mean / (mean - var)))
+                params = [param_n, mean / param_n]
             elif dist == nbinom:
-                param_n = mean * mean / (var - mean)
-                param_p = mean / var
-                params[i] = [param_n, param_p]
+                params = [mean * mean / (var - mean), mean / var]
             else:
-                params[i] = dist.fit(samples)
-            rv_mixed = dist(*params[i])
-            marginals[i] = Marginal(rv_mixed)
-        param_counts = [len(param) for param in params]
+                # Fix the location of the gamma distribution
+                kwargs = {'floc': 0.0} if dist == gamma else {}
+                try:
+                    with np.errstate(all='ignore'):
+                        params = dist.fit(samples, **kwargs)
+                except RuntimeError:
+                    # Skip this option
+                    continue
+                # The last parameter is the scale
+                if not np.all(np.isfinite(params)) or params[-1] <= 0:
+                    continue
+            marginals.append(Marginal(dist(*params)))
+            # The location of the gamma distribution is not fitted
+            param_counts.append(len(params) - (dist == gamma))
+        if not marginals:
+            raise ValueError("no distribution could be fitted to 'samples'")
         # Choose best marginal
         best_marginal = select_best_dist(samples, marginals, param_counts)
         return best_marginal

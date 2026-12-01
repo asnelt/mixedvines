@@ -76,7 +76,7 @@ def test_fit(example_vine):
     # Fit mixed vine to samples
     vine_est = MixedVine.fit(samples, is_continuous)
     # Test logpdf of fit
-    r_logpdf = np.array([-4.890550, -4.080387, -8.499144])
+    r_logpdf = np.array([-5.128455, -4.259937, -8.357032])
     p_logpdf = vine_est.logpdf(samples[:3, :])
     assert_allclose(p_logpdf, r_logpdf, rtol=1e-3)
 
