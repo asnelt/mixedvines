@@ -13,14 +13,15 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements tests for the marginal module."""
+"""Tests for the marginal module."""
 import numpy as np
 from numpy.testing import assert_allclose
+
 from mixedvines.marginal import Marginal
 
 
 def test_marginal_fit():
-    """Tests the fit method."""
+    """Test the fit method."""
     samples = np.linspace(-2, 2, 3)
     # Normal distribution
     marginal = Marginal.fit(samples, True)

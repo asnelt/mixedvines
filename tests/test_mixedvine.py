@@ -13,18 +13,19 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements tests for the mixedvine module."""
-import pytest
+"""Tests for the mixedvine module."""
 import numpy as np
-from numpy.testing import assert_approx_equal, assert_allclose
-from scipy.stats import norm, gamma, poisson
-from mixedvines.copula import GaussianCopula, ClaytonCopula, FrankCopula
+import pytest
+from numpy.testing import assert_allclose, assert_approx_equal
+from scipy.stats import gamma, norm, poisson
+
+from mixedvines.copula import ClaytonCopula, FrankCopula, GaussianCopula
 from mixedvines.mixedvine import MixedVine
 
 
 @pytest.fixture(name="example_vine")
 def fixture_example_vine():
-    """Constructs an example mixed vine.
+    """Construct an example mixed vine.
 
     Returns
     -------
@@ -45,7 +46,7 @@ def fixture_example_vine():
 
 
 def test_pdf(example_vine):
-    """Tests the probability density function."""
+    """Test the probability density function."""
     # Calculate probability density function on lattice
     bnds = np.empty((3), dtype=object)
     bnds[0] = [-1, 1]
@@ -67,7 +68,7 @@ def test_pdf(example_vine):
 
 
 def test_fit(example_vine):
-    """Tests the fit to samples."""
+    """Test the fit to samples."""
     # Generate random variates
     size = 100
     random_state = np.random.RandomState(0)
@@ -82,7 +83,7 @@ def test_fit(example_vine):
 
 
 def test_entropy(example_vine):
-    """Tests the entropy estimate."""
+    """Test the entropy estimate."""
     random_state = np.random.RandomState(0)
     ent, sem = example_vine.entropy(sem_tol=1e-2, random_state=random_state)
     assert_approx_equal(ent, 7.83, significant=3)

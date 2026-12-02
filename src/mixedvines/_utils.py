@@ -13,12 +13,12 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements helper functions for the mixedvines package."""
+"""Helper functions for the mixedvines package."""
 import numpy as np
 
 
 def select_best_dist(samples, dists, param_counts):
-    """Selects the best distribution for given samples.
+    """Select the best distribution for given samples.
 
     Uses the Akaike information criterion to assess each distribution in
     `dists`.

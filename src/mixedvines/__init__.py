@@ -13,13 +13,10 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-mixedvines
-==========
+"""Canonical vine copula trees with mixed continuous and discrete marginals.
 
-Provides canonical vine copula trees with mixed continuous and discrete
-marginals.  The main class is `MixedVine` implementing a copula vine model
-with mixed marginals.
+The main class is `MixedVine` implementing a copula vine model with mixed
+marginals.
 
 Modules
 -------
@@ -31,8 +28,6 @@ marginal
     Univariate marginal distributions.
 
 """
-__all__ = ['marginal', 'copula', 'mixedvine', 'MixedVine']
-from . import marginal
-from . import copula
-from . import mixedvine
+__all__ = ['MixedVine', 'copula', 'marginal', 'mixedvine']
+from . import copula, marginal, mixedvine
 from .mixedvine import MixedVine

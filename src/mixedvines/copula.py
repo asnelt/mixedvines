@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements bivariate copula distributions.
+"""Bivariate copula distributions.
 
 Classes
 -------
@@ -30,14 +30,17 @@ FrankCopula
 
 """
 import abc
-from scipy.optimize import minimize
-from scipy.stats import norm, uniform, multivariate_normal
+from typing import ClassVar
+
 import numpy as np
+from scipy.optimize import minimize
+from scipy.stats import multivariate_normal, norm, uniform
+
 from ._utils import select_best_dist
 
 
 class Copula(abc.ABC):
-    """This abstract class represents a copula.
+    """Abstract class representing a copula.
 
     Parameters
     ----------
@@ -56,7 +59,7 @@ class Copula(abc.ABC):
         Clockwise rotation of the copula.
     """
 
-    rotation_options = ['0°', '90°', '180°', '270°']
+    rotation_options: ClassVar[list[str]] = ['0°', '90°', '180°', '270°']
 
     def __init__(self, theta=None, rotation=None):
         self.__check_theta(theta)
@@ -68,7 +71,7 @@ class Copula(abc.ABC):
 
     @classmethod
     def __check_theta(cls, theta):
-        """Checks the `theta` parameter.
+        """Check the `theta` parameter.
 
         Parameters
         ----------
@@ -103,7 +106,7 @@ class Copula(abc.ABC):
 
     @classmethod
     def __check_rotation(cls, rotation):
-        """Checks the `rotation` parameter.
+        """Check the `rotation` parameter.
 
         Parameters
         ----------
@@ -121,7 +124,7 @@ class Copula(abc.ABC):
 
     @staticmethod
     def __crop_input(samples):
-        """Crops the input to the unit hypercube.
+        """Crop the input to the unit hypercube.
 
         The input is changed and a reference to the input is returned.
 
@@ -139,7 +142,7 @@ class Copula(abc.ABC):
         return np.clip(samples, 0, 1)
 
     def __rotate_input(self, samples):
-        """Preprocesses the input to account for the copula rotation.
+        """Preprocess the input to account for the copula rotation.
 
         The input is changed and a reference to the input is returned.
 
@@ -165,7 +168,7 @@ class Copula(abc.ABC):
 
     @abc.abstractmethod
     def _logpdf(self, samples):
-        """Calculates the log of the probability density function.
+        """Calculate the log of the probability density function.
 
         The samples can be assumed to lie within the unit hypercube.
 
@@ -181,7 +184,7 @@ class Copula(abc.ABC):
         """
 
     def logpdf(self, samples):
-        """Calculates the log of the probability density function.
+        """Calculate the log of the probability density function.
 
         Parameters
         ----------
@@ -204,7 +207,7 @@ class Copula(abc.ABC):
         return vals
 
     def pdf(self, samples):
-        """Calculates the probability density function.
+        """Calculate the probability density function.
 
         Parameters
         ----------
@@ -220,7 +223,7 @@ class Copula(abc.ABC):
 
     @abc.abstractmethod
     def _logcdf(self, samples):
-        """Calculates the log of the cumulative distribution function.
+        """Calculate the log of the cumulative distribution function.
 
         The samples can be assumed to lie within the unit hypercube.
 
@@ -237,7 +240,7 @@ class Copula(abc.ABC):
         """
 
     def logcdf(self, samples):
-        """Calculates the log of the cumulative distribution function.
+        """Calculate the log of the cumulative distribution function.
 
         Parameters
         ----------
@@ -272,7 +275,7 @@ class Copula(abc.ABC):
         return vals
 
     def cdf(self, samples):
-        """Calculates the cumulative distribution function.
+        """Calculate the cumulative distribution function.
 
         Parameters
         ----------
@@ -287,7 +290,7 @@ class Copula(abc.ABC):
         return np.exp(self.logcdf(samples))
 
     def __axis_wrapper(self, fun, samples, axis):
-        """Calls function `fun` with `samples` as argument.
+        """Call function `fun` with `samples` as argument.
 
         Eventually changes rotation and samples such that `axis == 0`
         corresponds to `axis == 1`.
@@ -336,7 +339,7 @@ class Copula(abc.ABC):
 
     @abc.abstractmethod
     def _ccdf(self, samples):
-        """Calculates the conditional cumulative distribution function.
+        """Calculate the conditional cumulative distribution function.
 
         The cumulative distribution function is conditioned on axis 1.  The
         samples can be assumed to lie within the unit hypercube.
@@ -354,7 +357,7 @@ class Copula(abc.ABC):
         """
 
     def ccdf(self, samples, axis=1):
-        """Calculates the conditional cumulative distribution function.
+        """Calculate the conditional cumulative distribution function.
 
         Parameters
         ----------
@@ -374,7 +377,7 @@ class Copula(abc.ABC):
 
     @abc.abstractmethod
     def _ppcf(self, samples):
-        """Calculates the inverse of the conditional CDF.
+        """Calculate the inverse of the conditional CDF.
 
         Calculates the inverse of the copula conditional cumulative
         distribution function conditioned on axis 1.  The samples can be
@@ -393,7 +396,7 @@ class Copula(abc.ABC):
         """
 
     def ppcf(self, samples, axis=1):
-        """Calculates the inverse of the conditional CDF.
+        """Calculate the inverse of the conditional CDF.
 
         Calculates the inverse of the copula conditional cumulative
         distribution function.
@@ -415,7 +418,7 @@ class Copula(abc.ABC):
         return self.__axis_wrapper(self._ppcf, samples, axis)
 
     def rvs(self, size=1, random_state=None):
-        """Generates random variates from the copula.
+        """Generate random variates from the copula.
 
         Parameters
         ----------
@@ -440,7 +443,7 @@ class Copula(abc.ABC):
         return samples
 
     def estimate_theta(self, samples):
-        """Estimates the theta parameters from the given samples.
+        """Estimate the theta parameters from the given samples.
 
         Parameters
         ----------
@@ -451,7 +454,7 @@ class Copula(abc.ABC):
             bnds = self.theta_bounds()
 
             def cost(theta):
-                """Calculates the cost of a given `theta` parameter."""
+                """Calculate the cost of a given `theta` parameter."""
                 self.theta = theta
                 vals = self.logpdf(samples)
                 # For optimization, filter out infinity values
@@ -466,7 +469,7 @@ class Copula(abc.ABC):
 
     @classmethod
     def fit(cls, samples):
-        """Fits the parameters of the copula to the given samples.
+        """Fit the parameters of the copula to the given samples.
 
         Parameters
         ----------
@@ -491,7 +494,7 @@ class Copula(abc.ABC):
     @staticmethod
     @abc.abstractmethod
     def theta_bounds():
-        """Bounds for `theta` parameters.
+        """Return the bounds for `theta` parameters.
 
         Returns
         -------
@@ -502,7 +505,7 @@ class Copula(abc.ABC):
 
 
 class IndependenceCopula(Copula):
-    """This class represents the independence copula."""
+    """Independence copula."""
 
     def _logpdf(self, samples):
         vals = np.zeros(samples.shape[0])
@@ -533,7 +536,7 @@ class IndependenceCopula(Copula):
 
 
 class GaussianCopula(Copula):
-    """This class represents a copula from the Gaussian family."""
+    """Copula from the Gaussian family."""
 
     def _logpdf(self, samples):
         if self.theta >= 1.0:
@@ -602,10 +605,10 @@ class GaussianCopula(Copula):
 
 
 class ClaytonCopula(Copula):
-    """This class represents a copula from the Clayton family."""
+    """Copula from the Clayton family."""
 
     def __loggen(self, samples):
-        """Calculates the log of the Clayton generator sum.
+        """Calculate the log of the Clayton generator sum.
 
         Parameters
         ----------
@@ -693,7 +696,7 @@ class ClaytonCopula(Copula):
 
 
 class FrankCopula(Copula):
-    """This class represents a copula from the Frank family."""
+    """Copula from the Frank family."""
 
     def _logpdf(self, samples):
         if self.theta == 0:

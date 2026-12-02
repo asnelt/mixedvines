@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements a copula vine model with mixed marginals.
+"""Copula vine model with mixed marginals.
 
 Classes
 -------
@@ -21,15 +21,16 @@ MixedVine
     Copula vine model with mixed marginals.
 
 """
-from scipy.stats import kendalltau, norm, uniform
-from scipy.optimize import minimize
 import numpy as np
-from .marginal import Marginal
+from scipy.optimize import minimize
+from scipy.stats import kendalltau, norm, uniform
+
 from .copula import Copula, IndependenceCopula
+from .marginal import Marginal
 
 
 class MixedVine:
-    """Represents a copula vine model with mixed marginals.
+    """Copula vine model with mixed marginals.
 
     Parameters
     ----------
@@ -54,7 +55,7 @@ class MixedVine:
         self.root = self._construct_c_vine(np.arange(dim))
 
     def logpdf(self, samples):
-        """Calculates the log of the probability density function.
+        """Calculate the log of the probability density function.
 
         Parameters
         ----------
@@ -80,7 +81,7 @@ class MixedVine:
         return self.root.logpdf(samples)
 
     def pdf(self, samples):
-        """Calculates the probability density function.
+        """Calculate the probability density function.
 
         Parameters
         ----------
@@ -96,7 +97,7 @@ class MixedVine:
         return np.exp(self.logpdf(samples))
 
     def rvs(self, size=1, random_state=None):
-        """Generates random variates from the mixed vine.
+        """Generate random variates from the mixed vine.
 
         Parameters
         ----------
@@ -120,7 +121,7 @@ class MixedVine:
 
     def entropy(self, alpha=0.05, sem_tol=1e-3, mc_size=1000,
                 random_state=None):
-        """Estimates the entropy of the mixed vine.
+        """Estimate the entropy of the mixed vine.
 
         Parameters
         ----------
@@ -175,9 +176,9 @@ class MixedVine:
         if isinstance(random_state, (int, np.integer)):
             random_state = np.random.RandomState(random_state)
         while sem >= sem_tol:
-            # Generate samples
-            samples = self.rvs(size=mc_size, random_state=random_state)
-            logp = self.logpdf(samples)
+            # Generate samples and calculate their log density
+            logp = self.logpdf(
+                self.rvs(size=mc_size, random_state=random_state))
             log2p = logp[np.isfinite(logp)] / np.log(2)
             # Monte-Carlo estimate of entropy
             ent_batch = -np.mean(log2p)
@@ -192,7 +193,7 @@ class MixedVine:
         return ent, sem
 
     def set_marginal(self, marginal_index, rv_mixed):
-        """Sets a marginal distribution.
+        """Set a marginal distribution.
 
         Sets a particular marginal distribution in the mixed vine tree for
         manual construction of a mixed vine model.
@@ -216,7 +217,7 @@ class MixedVine:
         marginal_layer.marginals[marginal_index] = Marginal(rv_mixed)
 
     def set_copula(self, layer_index, copula_index, copula):
-        """Sets a pair-copula.
+        """Set a pair-copula.
 
         Sets a particular pair-copula in the mixed vine tree for manual
         construction of a mixed vine model.
@@ -246,7 +247,7 @@ class MixedVine:
         layer.copulas[copula_index] = copula
 
     def is_continuous(self):
-        """Determines which marginals are continuous.
+        """Determine which marginals are continuous.
 
         Returns
         -------
@@ -259,7 +260,7 @@ class MixedVine:
     @staticmethod
     def fit(samples, is_continuous, trunc_level=None, do_refine=False,
             keep_order=False):
-        """Fits the mixed vine to the given samples.
+        """Fit the mixed vine to the given samples.
 
         Parameters
         ----------
@@ -313,7 +314,7 @@ class MixedVine:
             penalty = np.log(np.finfo(float).tiny)
 
             def cost(params):
-                """Calculates the cost of a set of copula parameters."""
+                """Calculate the cost of a set of copula parameters."""
                 vine.root.set_all_params(params.tolist())
                 vals = vine.logpdf(samples)
                 return -np.sum(np.where(np.isfinite(vals), vals, penalty))
@@ -329,7 +330,7 @@ class MixedVine:
         return vine
 
     def _get_marginal_layer(self):
-        """Returns the marginal layer of the MixedVine."""
+        """Return the marginal layer of the MixedVine."""
         layer = self.root
         while not layer.is_marginal_layer():
             layer = layer.input_layer
@@ -337,7 +338,7 @@ class MixedVine:
 
     @staticmethod
     def _heuristic_element_order(samples):
-        """Finds a heuristic element order.
+        """Find a heuristic element order.
 
         Finds an order of elements that heuristically facilitates vine
         modeling.  For this purpose, Kendall's tau is calculated between
@@ -372,7 +373,7 @@ class MixedVine:
 
     @staticmethod
     def _construct_c_vine(element_order):
-        """Constructs a c-vine.
+        """Construct a c-vine.
 
         Constructs a c-vine tree without setting marginals or copulas.  The
         c-vine tree is constructed according to the input element order.
@@ -411,7 +412,7 @@ class MixedVine:
 
 
 class _VineLayer:
-    """Represents a layer of a copula vine tree.
+    """Layer of a copula vine tree.
 
     A tree description in layers is advantageous, because most operations
     on the vine work in sweeps from layer to layer.
@@ -470,7 +471,7 @@ class _VineLayer:
             self.input_marginal_indices = None
 
     def is_marginal_layer(self):
-        """Determines whether the layer is the marginal layer.
+        """Determine whether the layer is the marginal layer.
 
         Returns
         -------
@@ -480,7 +481,7 @@ class _VineLayer:
         return self.input_layer is None
 
     def is_root_layer(self):
-        """Determines whether the layer is the output layer.
+        """Determine whether the layer is the output layer.
 
         Returns
         -------
@@ -490,7 +491,7 @@ class _VineLayer:
         return self.output_layer is None
 
     def logpdf(self, samples):
-        """Calculates the log of the probability density function.
+        """Calculate the log of the probability density function.
 
         Parameters
         ----------
@@ -512,7 +513,7 @@ class _VineLayer:
         return self.output_layer.logpdf(samples)
 
     def _marginal_densities(self, samples):
-        """Evaluates marginal densities and CDFs.
+        """Evaluate marginal densities and CDFs.
 
         Parameters
         ----------
@@ -549,7 +550,7 @@ class _VineLayer:
                 'is_continuous': self.is_continuous()}
 
     def densities(self, samples):
-        """Computes densities and cumulative distribution functions.
+        """Compute densities and cumulative distribution functions.
 
         The computation is done layer by layer.
 
@@ -631,10 +632,7 @@ class _VineLayer:
                      for second_input in list(zip(*self.input_indices))[1]]}
 
     def build_curvs(self, urvs, curvs):
-        """Helper function for `_make_dependent`.
-
-        Builds conditional uniform random variates `curvs` for
-        `_make_dependent`.
+        """Build conditional uniform random variates for `_make_dependent`.
 
         Parameters
         ----------
@@ -664,9 +662,7 @@ class _VineLayer:
         return urvs, curvs
 
     def curv_ccdf(self, sample, curvs, copula_index):
-        """Helper function for `build_curvs`.
-
-        The function generates a conditional sample.
+        """Generate a conditional sample for `build_curvs`.
 
         Parameters
         ----------
@@ -692,7 +688,7 @@ class _VineLayer:
         return sample
 
     def _make_dependent(self, urvs, curvs=None):
-        """Helper function for `rvs`.
+        """Make uniform random variates dependent for `rvs`.
 
         Introduces dependencies between the uniform random variates `urvs`
         according to the vine copula tree.
@@ -728,7 +724,7 @@ class _VineLayer:
         return urvs, curvs
 
     def rvs(self, size=1, random_state=None):
-        """Generates random variates from the mixed vine.
+        """Generate random variates from the mixed vine.
 
         Currently assumes a c-vine structure.
 
@@ -766,7 +762,7 @@ class _VineLayer:
         return self.output_layer.rvs(size=size, random_state=random_state)
 
     def fit(self, samples, is_continuous, trunc_level=None):
-        """Fits the vine tree to the given samples.
+        """Fit the vine tree to the given samples.
 
         This method is supposed to be called on the output layer and will
         recurse to its input layers.
@@ -812,7 +808,7 @@ class _VineLayer:
         return output_urvs
 
     def get_all_params(self):
-        """Constructs an array containing all copula parameters.
+        """Construct an array containing all copula parameters.
 
         Returns
         -------
@@ -834,7 +830,7 @@ class _VineLayer:
         return params
 
     def set_all_params(self, params):
-        """Sets all copula parameters to the values stored in `params`.
+        """Set all copula parameters to the values stored in `params`.
 
         Parameters
         ----------
@@ -856,7 +852,7 @@ class _VineLayer:
             self.input_layer.set_all_params(params)
 
     def get_all_bounds(self):
-        """Collects the bounds of all copula parameters.
+        """Collect the bounds of all copula parameters.
 
         Returns
         -------
@@ -877,7 +873,7 @@ class _VineLayer:
         return bnds
 
     def is_continuous(self):
-        """Determines which marginals are continuous.
+        """Determine which marginals are continuous.
 
         Returns
         -------

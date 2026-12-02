@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements univariate marginal distributions.
+"""Univariate marginal distributions.
 
 Classes
 -------
@@ -21,13 +21,14 @@ Marginal
     Discrete or continuous marginal distribution.
 
 """
-from scipy.stats import rv_continuous, norm, gamma, poisson, binom, nbinom
 import numpy as np
+from scipy.stats import binom, gamma, nbinom, norm, poisson, rv_continuous
+
 from ._utils import select_best_dist
 
 
 class Marginal:
-    """Represents a continuous or discrete marginal distribution.
+    """Discrete or continuous marginal distribution.
 
     Parameters
     ----------
@@ -48,7 +49,7 @@ class Marginal:
         self.is_continuous = isinstance(rv_mixed.dist, rv_continuous)
 
     def logpdf(self, samples):
-        """Calculates the log of the probability density function.
+        """Calculate the log of the probability density function.
 
         Parameters
         ----------
@@ -65,7 +66,7 @@ class Marginal:
         return self.rv_mixed.logpmf(samples)
 
     def pdf(self, samples):
-        """Calculates the probability density function.
+        """Calculate the probability density function.
 
         Parameters
         ----------
@@ -80,7 +81,7 @@ class Marginal:
         return np.exp(self.logpdf(samples))
 
     def logcdf(self, samples):
-        """Calculates the log of the cumulative distribution function.
+        """Calculate the log of the cumulative distribution function.
 
         Parameters
         ----------
@@ -96,7 +97,7 @@ class Marginal:
         return self.rv_mixed.logcdf(samples)
 
     def cdf(self, samples):
-        """Calculates the cumulative distribution function.
+        """Calculate the cumulative distribution function.
 
         Parameters
         ----------
@@ -111,7 +112,7 @@ class Marginal:
         return np.exp(self.logcdf(samples))
 
     def ppf(self, samples):
-        """Calculates the inverse of the cumulative distribution function.
+        """Calculate the inverse of the cumulative distribution function.
 
         Parameters
         ----------
@@ -127,7 +128,7 @@ class Marginal:
         return self.rv_mixed.ppf(samples)
 
     def rvs(self, size=1, random_state=None):
-        """Generates random variates from the distribution.
+        """Generate random variates from the distribution.
 
         Parameters
         ----------
@@ -150,7 +151,7 @@ class Marginal:
 
     @staticmethod
     def _check_samples(samples, is_continuous):
-        """Checks that the samples are suitable for fitting.
+        """Check that the samples are suitable for fitting.
 
         Parameters
         ----------
@@ -179,7 +180,7 @@ class Marginal:
 
     @staticmethod
     def fit(samples, is_continuous):
-        """Fits a distribution to the given samples.
+        """Fit a distribution to the given samples.
 
         Parameters
         ----------

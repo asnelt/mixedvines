@@ -13,15 +13,20 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # this program.  If not, see <http://www.gnu.org/licenses/>.
-"""This module implements tests for the copula module."""
+"""Tests for the copula module."""
 import numpy as np
 from numpy.testing import assert_allclose
-from mixedvines.copula import IndependenceCopula, GaussianCopula, \
-        ClaytonCopula, FrankCopula
+
+from mixedvines.copula import (
+    ClaytonCopula,
+    FrankCopula,
+    GaussianCopula,
+    IndependenceCopula,
+)
 
 
 def test_logpdf():
-    """Tests the log of the probability density function."""
+    """Test the log of the probability density function."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Independence copula
@@ -57,7 +62,7 @@ def test_logpdf():
 
 
 def test_pdf():
-    """Tests the probability density function."""
+    """Test the probability density function."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Independence copula
@@ -90,7 +95,7 @@ def test_pdf():
 
 
 def test_logcdf():
-    """Tests the log of the cumulative distribution function."""
+    """Test the log of the cumulative distribution function."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Independence copula
@@ -127,7 +132,7 @@ def test_logcdf():
 
 
 def test_cdf():
-    """Tests the cumulative distribution function."""
+    """Test the cumulative distribution function."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Independence copula
@@ -160,7 +165,7 @@ def test_cdf():
 
 
 def test_ccdf():
-    """Tests the conditional cumulative distribution function."""
+    """Test the conditional cumulative distribution function."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Independence copula
@@ -212,7 +217,7 @@ def test_ccdf():
 
 
 def test_ppcf():
-    """Tests the inverse of the conditional CDF."""
+    """Test the inverse of the conditional CDF."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Independence copula
@@ -262,7 +267,7 @@ def test_ppcf():
 
 
 def test_rotation_90_deg():
-    """Tests the 90° copula rotation."""
+    """Test the 90° copula rotation."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Clayton copula family rotated 90°
@@ -291,7 +296,7 @@ def test_rotation_90_deg():
 
 
 def test_rotation_180_deg():
-    """Tests the 180° copula rotation."""
+    """Test the 180° copula rotation."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Clayton copula family rotated 180°
@@ -320,7 +325,7 @@ def test_rotation_180_deg():
 
 
 def test_rotation_270_deg():
-    """Tests the 270° copula rotation."""
+    """Test the 270° copula rotation."""
     samples = np.array([np.linspace(0, 1, 5), np.linspace(0.2, 0.8, 5)]).T
 
     # Clayton copula family rotated 270°
