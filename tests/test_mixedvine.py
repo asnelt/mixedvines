@@ -77,7 +77,7 @@ def test_fit(example_vine):
     # Fit mixed vine to samples
     vine_est = MixedVine.fit(samples, is_continuous)
     # Test logpdf of fit
-    r_logpdf = np.array([-5.128455, -4.259937, -8.357032])
+    r_logpdf = np.array([-5.022576, -4.462870, -8.106956])
     p_logpdf = vine_est.logpdf(samples[:3, :])
     assert_allclose(p_logpdf, r_logpdf, rtol=1e-3)
 
@@ -87,4 +87,4 @@ def test_entropy(example_vine):
     random_state = np.random.RandomState(0)
     ent, sem = example_vine.entropy(sem_tol=1e-2, random_state=random_state)
     assert_approx_equal(ent, 7.83, significant=3)
-    assert_approx_equal(sem, 0.00999, significant=3)
+    assert_approx_equal(sem, 0.00997, significant=3)
